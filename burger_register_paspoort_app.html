@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burger Register</title>
+
+<style>
+body{
+font-family:Arial, Helvetica, sans-serif;
+background:#f2f4f7;
+margin:0;
+color:#1a1a1a;
+}
+
+header{
+background:#ffffff;
+border-bottom:1px solid #ddd;
+padding:20px;
+text-align:center;
+}
+
+header h1{
+margin:0;
+font-size:26px;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:white;
+border-radius:10px;
+padding:18px;
+margin-bottom:18px;
+border:1px solid #e2e2e2;
+}
+
+button{
+background:#2b6cb0;
+color:white;
+border:none;
+padding:10px 16px;
+border-radius:6px;
+cursor:pointer;
+}
+
+button:hover{
+background:#1f4f82;
+}
+
+input,select,textarea{
+width:100%;
+padding:10px;
+margin-top:6px;
+margin-bottom:12px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+.smallPhoto{
+width:90px;
+height:90px;
+object-fit:cover;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+.hidden{
+display:none;
+}
+
+.row{
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+align-items:flex-start;
+}
+
+.resultBox{
+margin-top:10px;
+padding:10px;
+background:#f7f9fc;
+border-radius:6px;
+border:1px solid #ddd;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Burger Register</h1>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Dashboard</h3>
+<p>Totaal burgers: <span id="count">0</span></p>
+</div>
+
+<div class="card">
+<h3>Paspoort controleren</h3>
+
+<input id="passportCheck" placeholder="Voer paspoort ID in">
+
+<button onclick="checkPassport()">Controleren</button>
+
+<div id="passportResult" class="resultBox"></div>
+
+</div>
+
+<div class="card">
+<h3>Nieuwe burger toevoegen</h3>
+
+<input id="name" placeholder="Naam">
+<input id="passport" placeholder="Paspoort ID">
+<input id="age" placeholder="Leeftijd">
+<input id="address" placeholder="Adres">
+
+<select id="status">
+<option>Burger</option>
+<option>Verdachte</option>
+<option>Crimineel</option>
+</select>
+
+<input type="file" id="photo">
+
+<textarea id="notes" placeholder="Notities"></textarea>
+
+<button onclick="addCitizen()">Burger toevoegen</button>
+
+</div>
+
+<div id="dossier" class="card hidden"></div>
+
+</div>
+
+<script>
+
+let citizens = JSON.parse(localStorage.getItem("citizens")) || [];
+
+function save(){
+localStorage.setItem("citizens", JSON.stringify(citizens));
+document.getElementById("count").innerText = citizens.length;
+}
+
+function addCitizen(){
+
+let reader = new FileReader();
+let file = document.getElementById("photo").files[0];
+
+let citizen = {
+name:document.getElementById("name").value,
+passport:document.getElementById("passport").value,
+age:document.getElementById("age").value,
+address:document.getElementById("address").value,
+status:document.getElementById("status").value,
+notes:document.getElementById("notes").value,
+photo:null
+};
+
+if(!citizen.name || !citizen.passport){
+alert("Naam en paspoort ID verplicht");
+return;
+}
+
+reader.onload=function(){
+
+citizen.photo = reader.result;
+
+citizens.push(citizen);
+
+save();
+
+}
+
+if(file){
+reader.readAsDataURL(file);
+}else{
+
+citizens.push(citizen);
+save();
+
+}
+
+}
+
+function checkPassport(){
+
+let id=document.getElementById("passportCheck").value;
+
+let result=citizens.find(c=>c.passport===id);
+
+let box=document.getElementById("passportResult");
+
+if(result){
+
+box.innerHTML = "<b>Paspoort gevonden</b>";
+
+openDossier(result);
+
+}else{
+
+box.innerHTML = "Geen burger gevonden";
+
+}
+
+}
+
+function openDossier(c){
+
+let d=document.getElementById("dossier");
+
+d.classList.remove("hidden");
+
+d.innerHTML=`
+<h3>Dossier</h3>
+
+<div class="row">
+
+${c.photo ? `<img class="smallPhoto" src="${c.photo}">` : ""}
+
+<div>
+<p><b>Naam:</b> ${c.name}</p>
+<p><b>Paspoort ID:</b> ${c.passport}</p>
+<p><b>Leeftijd:</b> ${c.age}</p>
+<p><b>Adres:</b> ${c.address}</p>
+<p><b>Status:</b> ${c.status}</p>
+</div>
+
+</div>
+
+<p><b>Notities:</b></p>
+<p>${c.notes || "-"}</p>
+
+<button onclick="closeDossier()">Sluiten</button>
+`;
+
+window.scrollTo(0,document.body.scrollHeight);
+
+}
+
+function closeDossier(){
+
+document.getElementById("dossier").classList.add("hidden");
+
+}
+
+save();
+
+</script>
+
+</body>
+</html>
